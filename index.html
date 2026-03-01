@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Mainframe</title>
+    <style>
+        body { margin: 0; background: #020205; color: #00f2ff; overflow: hidden; font-family: 'Courier New', monospace; touch-action: none; }
+        canvas { display: block; }
+        #msg {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 100;
+            text-align: center; pointer-events: none;
+        }
+        h1 { font-size: 3rem; text-shadow: 0 0 20px #00f2ff; margin: 0; }
+        .tap { font-size: 1.5rem; color: #ff00ff; margin-top: 20px; animation: blink 1s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        #score-board { position: absolute; top: 10px; left: 10px; font-size: 1.2rem; z-index: 50; }
+    </style>
+</head>
+<body>
+
+    <div id="score-board">CLEANED: 0 | BEST: 0</div>
+
+    <div id="msg">
+        <h1 id="title">NEON MAINFRAME</h1>
+        <div class="tap" id="subtext">TAP ANYWHERE TO BOOT</div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const msg = document.getElementById('msg');
+        const title = document.getElementById('title');
+        const subtext = document.getElementById('subtext');
+        const scoreBoard = document.getElementById('score-board');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let active = false;
+        let score = 0;
+        let best = localStorage.getItem('nano_v5') || 0;
+        
+        // Physics & Entities
+        let player = { x: 100, y: 0, vx: 0, vy: 0, w: 30, h: 40, grounded: false };
+        let platforms = [];
+        let glitches = [];
+        let pulses = [];
+        let inputX = canvas.width / 2;
+
+        function initPlatforms() {
+            const h = canvas.height;
+            const w = canvas.width;
+            platforms = [
+                { x: 0, y: h - 50, w: w, h: 50 }, // Floor
+                { x: w * 0.1, y: h * 0.7, w: w * 0.3, h: 20 },
+                { x: w * 0.6, y: h * 0.7, w: w * 0.3, h: 20 },
+                { x: w * 0.3, y: h * 0.45, w: w * 0.4, h: 20 }
+            ];
+        }
+        initPlatforms();
+
+        // THE FIX: Listen to the whole window for the first tap
+        window.addEventListener('touchstart', handle
